@@ -1,0 +1,44 @@
+name: Prodantix code references
+description: Uploads where each Prodantix flag key appears in this repository, so the console shows each flag's code and the project's ghost and unreferenced flags.
+branding:
+  icon: flag
+  color: blue
+inputs:
+  project:
+    description: The Prodantix project id.
+    required: true
+  token:
+    description: A member's access token with prodantix.flags.update; pass it from a secret.
+    required: true
+  host:
+    description: The Prodantix API host of the project's region.
+    required: false
+    default: https://api.prodantix.com
+  dir:
+    description: The directory to scan.
+    required: false
+    default: .
+  url-template:
+    description: How a line is linked when the repository is not on github.com; {commit}, {path} and {line} are filled in.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Install the prodantix command line
+      shell: bash
+      run: cargo install prodantix-cli --locked
+    - name: Upload code references
+      shell: bash
+      env:
+        PRODANTIX_PROJECT: ${{ inputs.project }}
+        PRODANTIX_TOKEN: ${{ inputs.token }}
+        PRODANTIX_HOST: ${{ inputs.host }}
+        SCAN_DIR: ${{ inputs.dir }}
+        URL_TEMPLATE: ${{ inputs.url-template }}
+      run: |
+        if [ -n "$URL_TEMPLATE" ]; then
+          prodantix refs --dir "$SCAN_DIR" --url-template "$URL_TEMPLATE"
+        else
+          prodantix refs --dir "$SCAN_DIR"
+        fi
